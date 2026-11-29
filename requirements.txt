@@ -11,3 +11,4 @@ google-auth-oauthlib
 google-auth
 google-api-python-client
 google-genai
+kokoro-onnx==0.6.1

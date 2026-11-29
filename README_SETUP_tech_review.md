@@ -33,7 +33,7 @@ telegram_check.py
 
 ## जो सुधार किए गए हैं (पुराने बॉट से सीखे गए सबक)
 - Gemini की 3 keys अपने आप rotate होती हैं (1 fail हो तो अगली अपने आप try होती है)।
-- आवाज़ (TTS) के लिए 3 fallback: OpenAI.fm → Edge TTS → gTTS — तीनों में से एक चलेगी तो वीडियो बनेगा।
+- आवाज़ (TTS): मुख्य Kokoro (hm_omega, 1.25x), backup Edge TTS (Madhur) → gTTS।
 - हर स्टेज (script, audio, video, upload) पर सफलता/असफलता Telegram पर आएगी।
 - `moviepy==1.0.3` version सोच-समझकर लिखी गई है, क्योंकि नई moviepy 2.x में यह कोड नहीं चलेगा।
 

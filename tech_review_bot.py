@@ -7,7 +7,6 @@ import requests
 import subprocess
 import numpy as np
 from bs4 import BeautifulSoup
-from g4f.client import Client
 import edge_tts
 from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont
@@ -42,16 +41,21 @@ GEMINI_API_KEYS = [k for k in GEMINI_API_KEYS if k]  # sirf khali nahi wale keys
 if not GEMINI_API_KEYS:
     print("⚠️ Warning: Koi bhi GEMINI_API_KEY_1/2/3 nahi mila. GitHub Secrets check karo!")
 
-# Har key ke liye ek client bana lo (g4f k through), 1 fail ho to agla try hoga
-GEMINI_CLIENTS = []
-for idx, key in enumerate(GEMINI_API_KEYS, start=1):
-    try:
-        GEMINI_CLIENTS.append((f"KEY_{idx}", Client(api_key=key)))
-    except Exception as e:
-        print(f"⚠️ GEMINI_API_KEY_{idx} se client banane me error: {e}")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL_NAME", "").strip() or "gemini-3.6-flash"
 
-# Free/no-key fallback client (gpt-4o-mini ke liye)
-fallback_client = Client()
+# Har key ke liye seedha Google ka official client (g4f nahi — g4f ab paid "cake credits" maangta hai)
+GEMINI_CLIENTS = []
+try:
+    from google import genai
+    from google.genai import types as genai_types
+    for idx, key in enumerate(GEMINI_API_KEYS, start=1):
+        try:
+            GEMINI_CLIENTS.append((f"KEY_{idx}", genai.Client(api_key=key)))
+        except Exception as e:
+            print(f"⚠️ GEMINI_API_KEY_{idx} se client banane me error: {e}")
+except Exception as e:
+    genai_types = None
+    print(f"⚠️ google-genai import nahi hua: {e}")
 
 # Groq — Gemini ki teeno keys fail hone par fallback
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
@@ -116,7 +120,19 @@ def get_youtube_service():
         creds = Credentials.from_authorized_user_file(token_file, SCOPES)
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
+            try:
+                creds.refresh(Request())
+            except Exception as e:
+                print(f"❌ YouTube token refresh fail: {e}")
+                notify_telegram(
+                    "❌ <b>YouTube token expire/revoke ho gaya</b> — video ban gaya hai, lekin upload nahi hua.\n"
+                    "👉 Video GitHub Actions run ke <b>Artifacts</b> me 'video-output' naam se save hai.\n"
+                    "Fix: PC par naya token.json banao aur GitHub Secret <b>YT_TOKEN_JSON</b> me paste karo.\n"
+                    "Hamesha ke liye: Google Cloud → OAuth consent screen → <b>Publish App</b> (Production) karo, "
+                    "warna 'Testing' mode me token har 7 din me expire hota hai.\n"
+                    f"<code>{str(e)[:300]}</code>"
+                )
+                return None
         else:
             if not os.path.exists('client_secrets.json'):
                 print("❌ 'client_secrets.json' missing.")
@@ -204,7 +220,7 @@ def extract_tech_review_content(url):
         return None, None, None
 
 # ==========================================
-# AI GENERATOR (Primary: gemini-3.6-flash → Fallback: gpt-4o-mini)
+# AI GENERATOR (Primary: Gemini direct, 3 keys → Fallback: Groq)
 # ==========================================
 def _parse_ai_json(raw_text):
     """AI response se JSON nikalta hai — ```json fence, raw {..}, ya plain text teeno tarah try karta hai."""
@@ -291,25 +307,30 @@ OUTPUT FORMAT (Strictly valid JSON only):
     for key_label, gclient in GEMINI_CLIENTS:
         for attempt in range(1, max_retries + 1):
             try:
-                print(f"🔄 AI Attempt {attempt}/{max_retries} with gemini-3.6-flash ({key_label})...")
+                print(f"🔄 AI Attempt {attempt}/{max_retries} with {GEMINI_MODEL} ({key_label})...")
 
-                response = gclient.chat.completions.create(
-                    model="gemini-3.6-flash",
-                    messages=[{"role": "user", "content": base_prompt}],
-                    temperature=0.85
+                response = gclient.models.generate_content(
+                    model=GEMINI_MODEL,
+                    contents=base_prompt,
+                    config=genai_types.GenerateContentConfig(
+                        temperature=0.85,
+                        response_mime_type="application/json",
+                    ),
                 )
 
-                json_data = _parse_ai_json(response.choices[0].message.content.strip())
+                json_data = _parse_ai_json((response.text or "").strip())
 
                 if json_data and "video_script" in json_data:
 
                     HINGLISH_SCRIPT = json_data.get("hinglish_script", "") or ""
-                    print(f"✅ Successfully generated with {key_label} (gemini-3.6-flash)")
+                    print(f"✅ Successfully generated with {key_label} ({GEMINI_MODEL})")
                     return json_data
+                print(f"⚠️ Attempt {attempt} with {key_label}: JSON me video_script nahi mila")
 
             except Exception as e:
-                print(f"⚠️ Attempt {attempt} with {key_label} (gemini-3.6-flash) failed: {e}")
-                time.sleep(1.5)
+                print(f"⚠️ Attempt {attempt} with {key_label} ({GEMINI_MODEL}) failed: {e}")
+                # 503 (high demand) / 429 (limit) par thoda zyada ruko
+                time.sleep(8 * attempt if any(c in str(e) for c in ("503", "429", "UNAVAILABLE")) else 1.5)
 
         print(f"➡️ {key_label} fail ho gayi, agli key try kar rahe hain (agar available ho)...")
         notify_telegram(f"⚠️ Gemini {key_label} fail ho gayi, agli key try ho rahi hai...")
@@ -339,31 +360,12 @@ OUTPUT FORMAT (Strictly valid JSON only):
                     print(f"⚠️ Attempt {attempt} with Groq ({g_model}) failed: {e}")
                     time.sleep(1.5)
             print(f"➡️ Groq model {g_model} fail, agla model try...")
-        notify_telegram("⚠️ Groq bhi fail, ab gpt-4o-mini try ho raha hai...")
     else:
         print("⚠️ Groq client nahi hai. Skipping Groq...")
 
-    # Step 3: Last fallback (free client, no key) — gpt-4o-mini
-    print("🧠 Trying model: gpt-4o-mini (Fallback)")
-    for attempt in range(1, max_retries + 1):
-        try:
-            print(f"🔄 AI Attempt {attempt}/{max_retries} with gpt-4o-mini...")
-            response = fallback_client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[{"role": "user", "content": base_prompt}],
-                temperature=0.85
-            )
-            json_data = _parse_ai_json(response.choices[0].message.content.strip())
-            if json_data and "video_script" in json_data:
-                HINGLISH_SCRIPT = json_data.get("hinglish_script", "") or ""
-                print("✅ Successfully generated with gpt-4o-mini")
-                return json_data
-        except Exception as e:
-            print(f"⚠️ Attempt {attempt} with gpt-4o-mini failed: {e}")
-            time.sleep(1.5)
-
+    # (g4f wala gpt-4o-mini fallback hata diya — g4f ab 402 "No cake credits" deta hai)
     print("❌ All AI models failed. Using emergency fallback data...")
-    notify_telegram("❌ Script generation fail ho gaya (Gemini 3 keys + Groq + gpt-4o-mini teeno fail), emergency fallback text use ho raha hai.")
+    notify_telegram("❌ Script generation fail ho gaya (Gemini 3 keys + Groq dono fail), emergency fallback text use ho raha hai.")
     return {
         "seo_title": [
             f"🔥 {product_name} Review 2026: खरीदने से पहले ये वीडियो ज़रूर देखो!",

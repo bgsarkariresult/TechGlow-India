@@ -14,6 +14,7 @@ from urllib.parse import urljoin
 from thumbnail_gen import generate_youtube_thumbnail
 import kokoro_voice
 import yt_schedule
+import auto_article
 
 # PATCH: Fix moviepy ANTIALIAS issue
 if not hasattr(Image, 'ANTIALIAS'):
@@ -1134,6 +1135,7 @@ def upload_to_youtube(video_path, title, description, tags, thumbnail_path=None)
         video_id = response.get('id')
         video_url = f"https://youtu.be/{video_id}"
         print(f"✅ Uploaded! {video_url}")
+        auto_article.mark_done(os.environ.get("ARTICLE_URL", ""))
         if slot:
             yt_schedule.mark_used("long", slot)
             notify_telegram(f"⏰ Video {yt_schedule.label(slot)} par public hogi (tab tak private).\n🔗 {video_url}")

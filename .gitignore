@@ -1,2 +1,5 @@
 models/
 __pycache__/
+token.json
+client_secrets.json
+bot_outputs/

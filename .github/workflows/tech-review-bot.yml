@@ -113,12 +113,25 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python tech_review_bot.py
 
+      - name: Video na aaya ho to khali time me stock video lagao
+        if: always()
+        continue-on-error: true
+        env:
+          YT_SCHEDULE_TIMES: "09:00,19:00"
+          STOCK_TARGET: "6"
+          STOCK_ROTATE_SLOT: "19:00"
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if ls stock/*.json >/dev/null 2>&1; then python stock_manager.py fill; fi
+
       - name: Schedule state save karo
         if: always()
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          for f in yt_slots auto_done.json; do
+          mkdir -p stock
+          for f in stock yt_slots auto_done.json; do
             if [ -e "$f" ]; then git add -A "$f"; fi
           done
           git diff --cached --quiet && exit 0

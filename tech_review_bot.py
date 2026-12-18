@@ -15,6 +15,7 @@ from thumbnail_gen import generate_youtube_thumbnail
 import kokoro_voice
 import yt_schedule
 import auto_article
+import stock_manager
 
 # PATCH: Fix moviepy ANTIALIAS issue
 if not hasattr(Image, 'ANTIALIAS'):
@@ -248,7 +249,7 @@ def _parse_ai_json(raw_text):
     return json_data
 
 
-def generate_youtube_assets_tech(title, content, specs, max_retries=3):
+def generate_youtube_assets_tech(title, content, specs, max_retries=3, prompt_override=None):
     global HINGLISH_SCRIPT
     HINGLISH_SCRIPT = ""
     print("🤖 Generating Tech Review YouTube Assets...")
@@ -304,6 +305,9 @@ OUTPUT FORMAT (Strictly valid JSON only):
   "hashtags": "#hashtag1 #hashtag2 #hashtag3"
 }}
 """
+
+    if prompt_override:
+        base_prompt = prompt_override
 
     # Step 1: Gemini — 3 KEY ROTATION
     for key_label, gclient in GEMINI_CLIENTS:
@@ -364,6 +368,9 @@ OUTPUT FORMAT (Strictly valid JSON only):
             print(f"➡️ Groq model {g_model} fail, agla model try...")
     else:
         print("⚠️ Groq client nahi hai. Skipping Groq...")
+
+    if prompt_override:
+        return None  # stock me emergency fallback text wala video nahi chahiye
 
     # (g4f wala gpt-4o-mini fallback hata diya — g4f ab 402 "No cake credits" deta hai)
     print("❌ All AI models failed. Using emergency fallback data...")
@@ -1099,7 +1106,7 @@ def create_video(audio_path, post_url, video_title, output_video_path, script_te
 # ==========================================
 # YOUTUBE UPLOADER
 # ==========================================
-def upload_to_youtube(video_path, title, description, tags, thumbnail_path=None):
+def upload_to_youtube(video_path, title, description, tags, thumbnail_path=None, stock=False):
     print("📤 Uploading to YouTube...")
     youtube = get_youtube_service()
     if not youtube:
@@ -1120,7 +1127,10 @@ def upload_to_youtube(video_path, title, description, tags, thumbnail_path=None)
         }
     }
     # YT_SCHEDULE_TIMES set ho to video private upload hogi aur agle khali time par apne aap public.
-    slot = yt_schedule.next_slot()
+    # Stock video: private rahegi, time stock_manager baad me deta hai.
+    slot = None if stock else yt_schedule.next_slot()
+    if stock:
+        body['status']['privacyStatus'] = 'private'
     if slot:
         body['status']['privacyStatus'] = 'private'
         body['status']['publishAt'] = yt_schedule.rfc3339(slot)
@@ -1162,12 +1172,108 @@ def upload_to_youtube(video_path, title, description, tags, thumbnail_path=None)
         return None
 
 # ==========================================
+# BACKUP STOCK VIDEO (evergreen buying guide) — YouTube par private upload
+# ==========================================
+def stock_prompt(topic):
+    return f"""
+You write evergreen Hindi YouTube videos for the tech channel 'TechGlow India'.
+TOPIC: {topic}
+
+This video may be published up to two weeks later, so:
+- NO prices, rupee amounts, offers, sales, dates, years, "new launch", "latest" or "best model" claims.
+- NO specific product models or rankings. Explain how to choose.
+- NO words like आज, अभी.
+- Only well established facts. If unsure, leave it out.
+
+Write conversational Hindi in Devanagari, 500 to 650 words, in short paragraphs.
+
+Output strictly raw JSON:
+{{"seo_title": ["Hindi title"], "video_script": "...", "seo_description": "...",
+  "tags": ["..."], "hashtags": "#..."}}
+"""
+
+
+def create_stock_page(title, script, path):
+    """Screen recording ke liye topic ka apna simple page."""
+    from html import escape
+    from pathlib import Path
+    cards = "".join(f"<p>{escape(p.strip())}</p>" for p in script.split("\n") if p.strip())
+    Path(path).write_text(
+        "<!doctype html><meta charset='utf-8'><style>"
+        "body{margin:0;background:#0f172a;color:#f8fafc;font-family:'Noto Sans Devanagari',sans-serif}"
+        "main{max-width:900px;margin:auto;padding:60px 24px}"
+        "h1{color:#facc15;font-size:44px}p{background:#1e293b;border-radius:14px;padding:24px;"
+        "font-size:28px;line-height:1.7}</style>"
+        f"<main><h1>{escape(title)}</h1>{cards}</main>", encoding="utf-8")
+    return Path(path).resolve().as_uri()
+
+
+def create_stock_thumbnail(topic, path):
+    """Bina keemat wala saada thumbnail: sirf topic."""
+    font_path = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+    img = Image.new("RGB", (1280, 720), (15, 23, 42))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((30, 30, 1250, 690), outline=(250, 204, 21), width=10)
+    for size in range(110, 39, -5):
+        font = ImageFont.truetype(font_path, size)
+        lines, line = [], ""
+        for word in topic.split():
+            trial = f"{line} {word}".strip()
+            if line and draw.textlength(trial, font=font) > 1100:
+                lines.append(line)
+                line = word
+            else:
+                line = trial
+        lines.append(line)
+        if len(lines) * size * 1.5 <= 600:
+            break
+    y = (720 - len(lines) * size * 1.5) / 2
+    for i, text in enumerate(lines):
+        color = (255, 255, 255) if i % 2 == 0 else (250, 204, 21)
+        draw.text(((1280 - draw.textlength(text, font=font)) / 2, y), text, font=font, fill=color)
+        y += size * 1.5
+    img.save(path, "JPEG", quality=90)
+    return path
+
+
+def run_stock_pipeline(topic):
+    stock_manager.mark_topic(topic)  # fail ho to bhi agli baar doosra topic aaye
+    ai_data = generate_youtube_assets_tech(topic, "", {}, prompt_override=stock_prompt(topic))
+    if not ai_data:
+        notify_telegram(f"❌ Stock script nahi ban paayi: {topic}")
+        return
+    os.makedirs("bot_outputs", exist_ok=True)
+    name = f"bot_outputs/stock_{int(time.time())}"
+    titles = ai_data.get("seo_title")
+    title = titles[0] if isinstance(titles, list) and titles else topic
+    script = ai_data["video_script"]
+    page = create_stock_page(title, script, f"{name}.html")
+    if not generate_male_voice(script, f"{name}.mp3") or \
+            not create_video(f"{name}.mp3", page, title, f"{name}.mp4", script):
+        notify_telegram(f"❌ Stock video nahi ban paaya: {topic}")
+        return
+    thumb = create_stock_thumbnail(topic, f"{name}.jpg")
+    description = f"{ai_data.get('seo_description', '')}\n\n{ai_data.get('hashtags', '')}"
+    url = upload_to_youtube(f"{name}.mp4", title, description, ai_data.get("tags", []),
+                            thumbnail_path=thumb, stock=True)
+    if not url:
+        return
+    stock_manager.add(url.rsplit("/", 1)[-1], title, topic)
+    notify_telegram(f"📦 Stock: {len(stock_manager.items())}/{stock_manager.TARGET}")
+
+
+# ==========================================
 # MAIN FUNCTION
 # ==========================================
 def main():
     print("=" * 50)
     print("🚀 TechGlow India - Tech Review Auto Bot")
     print("=" * 50)
+
+    stock_topic = os.getenv("STOCK_TOPIC", "").strip()
+    if stock_topic:
+        run_stock_pipeline(stock_topic)
+        return
 
     import sys
     post_url = os.getenv("ARTICLE_URL", "").strip()

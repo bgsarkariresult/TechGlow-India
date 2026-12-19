@@ -1236,7 +1236,9 @@ def create_stock_thumbnail(topic, path):
     return path
 
 
-def run_stock_pipeline(topic):
+def run_stock_pipeline(topic, direct=False):
+    """direct=True: naya product na ho to evergreen video seedha agle khali slot par schedule hoti hai
+    (stock me nahi jaati, YT_TOKEN_JSON me sirf upload permission kaafi hai)."""
     stock_manager.mark_topic(topic)  # fail ho to bhi agli baar doosra topic aaye
     ai_data = generate_youtube_assets_tech(topic, "", {}, prompt_override=stock_prompt(topic))
     if not ai_data:
@@ -1255,8 +1257,12 @@ def run_stock_pipeline(topic):
     thumb = create_stock_thumbnail(topic, f"{name}.jpg")
     description = f"{ai_data.get('seo_description', '')}\n\n{ai_data.get('hashtags', '')}"
     url = upload_to_youtube(f"{name}.mp4", title, description, ai_data.get("tags", []),
-                            thumbnail_path=thumb, stock=True)
+                            thumbnail_path=thumb, stock=not direct)
     if not url:
+        if direct:
+            raise RuntimeError("Evergreen video YouTube pe upload nahi ho paayi.")
+        return
+    if direct:
         return
     stock_manager.add(url.rsplit("/", 1)[-1], title, topic)
     notify_telegram(f"📦 Stock: {len(stock_manager.items())}/{stock_manager.TARGET}")
@@ -1272,7 +1278,7 @@ def main():
 
     stock_topic = os.getenv("STOCK_TOPIC", "").strip()
     if stock_topic:
-        run_stock_pipeline(stock_topic)
+        run_stock_pipeline(stock_topic, direct=os.getenv("STOCK_DIRECT", "").strip() == "1")
         return
 
     import sys

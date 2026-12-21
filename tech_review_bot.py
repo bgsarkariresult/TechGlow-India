@@ -559,7 +559,11 @@ def record_website_video(url, output_clip_path, target_duration):
             except:
                 pass
 
-            page.wait_for_load_state("networkidle", timeout=30000)
+            # Flipkart/Amazon jaise page kabhi "networkidle" nahi hote; timeout par bhi recording chalu rakho
+            try:
+                page.wait_for_load_state("networkidle", timeout=10000)
+            except Exception:
+                pass
             time.sleep(3)
 
             # Zoom set to 1.7x
@@ -1379,8 +1383,8 @@ def main():
 
     if not video_url:
         raise RuntimeError(
-            "YouTube upload failed. Check the error above; "
-            "uploadLimitExceeded means the channel's current upload limit has been reached."
+            "YouTube upload failed. Upar ka asli error dekhein: invalid_grant = YT_TOKEN_JSON secret "
+            "me naya token daalein; uploadLimitExceeded = channel ki upload limit poori ho gayi."
         )
 
     print("\n✅ Process Finished!")

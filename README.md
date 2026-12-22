@@ -1,8 +1,52 @@
-# TechGlow-India
+# TechGlow-India (TechGlow India टेक रिव्यू वीडियो बॉट)
 
-## Backup Stock
+प्रोडक्ट रिव्यू पेज से हिंदी वीडियो बनाकर YouTube पर डालता है। GitHub Actions पर चलता है। प्रोडक्ट साइट: `bgtechlab.github.io/bgtech`
 
-- `Backup Stock` workflow evergreen buying guide videos ko YouTube par PRIVATE rakhta hai (stock: 6).
-- 09:00 / 19:00 par naya video na ho to stock video public hota hai; stock poora ho to roz 19:00 par sabse purana stock jata hai.
-- 15 din se purana stock publish nahi hota.
-- Token me `youtube` permission chahiye: `python get_token.py`, phir `token.json` ko secret `YT_TOKEN_JSON` me daalein.
+## Workflows (`.github/workflows/`)
+
+| Workflow | कब चलता है | क्या करता है |
+|---|---|---|
+| `tech-review-bot.yml` | हाथ से (`article_url`, या खाली + `auto=true`), या हर 5 मिनट का cron जो Telegram का लिंक उठाता है | `tech_review_bot.py`: रिव्यू वीडियो → YouTube |
+| `stock.yml` (Backup Stock) | cron (IST 05:40–23:10 हर 30 मिनट, और रात 23:55) + हर वीडियो रन के बाद | बैकअप वीडियो भरना/लगाना |
+| `static.yml` | push / हाथ से | GitHub Pages |
+
+`auto=true`: खाली लिंक पर बॉट साइट की `data/products.json` से सबसे नया प्रोडक्ट (30 दिन तक पुराना) चुनता है। बन चुके प्रोडक्ट `auto_done.json` में हैं।
+
+## फ़ाइलें
+
+| फ़ाइल | काम |
+|---|---|
+| `tech_review_bot.py` | मुख्य बॉट: पेज/स्पेक्स, AI स्क्रिप्ट, आवाज़, फ़ोटो + captions वाला वीडियो, YouTube upload, stock pipeline |
+| `auto_article.py` | `auto=true` पर नया प्रोडक्ट चुनना |
+| `telegram_check_tech.py` | Telegram से लिंक; offset `.telegram_offset` में |
+| `thumbnail_gen.py` | थंबनेल (3 रोटेटिंग स्टाइल, प्रोडक्ट cutout + टेक्स्ट)। चेहरे की फ़ोटो `assets/faces/` से, जो रिपो में नहीं है। थंबनेल upload डिफ़ॉल्ट बंद (`THUMBNAIL_UPLOAD_ENABLED=true` से चालू) |
+| `techglow_patch.py` | पुराने पैच के नोट्स (paste blocks), सीधे चलाने की फ़ाइल नहीं |
+| `stock_manager.py`, `stock_topics.txt`, `stock_topic_history.txt` | बैकअप स्टॉक |
+| `yt_schedule.py` | YouTube के खाली time slot |
+| `kokoro_voice.py` | मुख्य आवाज़ (Kokoro `hm_omega`, 1.25x); backup Edge TTS Madhur → gTTS |
+| `get_token.py` | YouTube token बनाना (PC पर) |
+
+State (बॉट खुद बदलता है): `auto_done.json`, `yt_slots/`, `stock/`, `.telegram_offset`
+
+## शेड्यूल और स्टॉक
+
+- YouTube slots: 09:00, 19:00 IST (`YT_SCHEDULE_TIMES`); वीडियो private अपलोड होकर slot पर public होता है।
+- Backup Stock: evergreen buying-guide वीडियो PRIVATE रखे जाते हैं (लक्ष्य 6)। slot पर नया वीडियो न हो तो stock वाला public होता है; stock पूरा हो तो रोज़ 19:00 पर सबसे पुराना जाता है; 15 दिन से पुराना publish नहीं।
+- नए stock के विषय `stock_topics.txt` से (हर लाइन एक evergreen विषय, कीमत/ऑफ़र वाले नहीं)।
+- Token में `youtube` permission चाहिए: `python get_token.py`, फिर `token.json` को secret `YT_TOKEN_JSON` में डालें।
+
+## AI और Secrets
+
+Gemini (3 keys, `gemini-3.6-flash`) → Groq। Secrets (सिर्फ़ नाम): `GEMINI_API_KEY_1/2/3`, `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `YT_CLIENT_SECRETS_JSON`, `YT_TOKEN_JSON`
+
+`README_SETUP_tech_review.md` पुराना सेटअप-गाइड है।
+
+## समस्या आए तो
+
+- `invalid_grant`: token एक्सपायर; नया `YT_TOKEN_JSON` बनाएँ।
+- Gemini `503` / `429`: व्यस्त या quota ख़त्म; Groq पर चला जाता है।
+- रन हरा दिखे तब भी Telegram देखें।
+
+## काम का इतिहास
+
+- 2026-12-22: README लिखा (कोड पढ़कर)।

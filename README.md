@@ -8,6 +8,7 @@
 |---|---|---|
 | `tech-review-bot.yml` | हाथ से (`article_url`, या खाली + `auto=true`), या हर 5 मिनट का cron जो Telegram का लिंक उठाता है | `tech_review_bot.py`: रिव्यू वीडियो → YouTube |
 | `stock.yml` (Backup Stock) | cron (IST 05:40–23:10 हर 30 मिनट, और रात 23:55) + हर वीडियो रन के बाद | बैकअप वीडियो भरना/लगाना |
+| `title-doctor.yml` (Title Doctor) | हर 3 घंटे / हाथ से | 24-72 घंटे पुराने, 50 से कम views वाले public वीडियो का title एक बार बदलता है; 48 घंटे बाद views की रिपोर्ट (200+ सफल) |
 | `static.yml` | push / हाथ से | GitHub Pages |
 
 `auto=true`: खाली लिंक पर बॉट साइट की `data/products.json` से सबसे नया प्रोडक्ट (30 दिन तक पुराना) चुनता है। बन चुके प्रोडक्ट `auto_done.json` में हैं।
@@ -24,6 +25,7 @@
 | `stock_manager.py`, `stock_topics.txt`, `stock_topic_history.txt` | बैकअप स्टॉक |
 | `yt_schedule.py` | YouTube के खाली time slot |
 | `kokoro_voice.py` | मुख्य आवाज़ (Kokoro `hm_omega`, 1.25x); backup Edge TTS Madhur → gTTS |
+| `title_doctor.py` | कम views वाले वीडियो का title बदलना; रिकॉर्ड `title_state.json` (BG Automation dashboard में दिखता है); सिर्फ़ सुझाव चाहिए तो repo variable `TITLE_DOCTOR_MODE` = `dry` |
 | `get_token.py` | YouTube token बनाना (PC पर) |
 
 State (बॉट खुद बदलता है): `auto_done.json`, `yt_slots/`, `stock/`, `.telegram_offset`
@@ -50,3 +52,4 @@ Gemini (3 keys, `gemini-3.6-flash`) → Groq। Secrets (सिर्फ़ न�
 ## काम का इतिहास
 
 - 2026-12-22: README लिखा (कोड पढ़कर)।
+- 2026-12-24: Title Doctor जोड़ा (auto mode, Groq backup)।

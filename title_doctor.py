@@ -248,8 +248,8 @@ def main():
     mode = "auto" if os.getenv("TITLE_DOCTOR_MODE", "").strip().lower() == "auto" else "dry"
     youtube = youtube_client()
     if youtube is None:
-        send_telegram("❌ Title Doctor: YOUTUBE_TOKEN में title बदलने की अनुमति (youtube scope) नहीं है।\n"
-                      "PC पर get_token.py चलाकर नया token बनाएँ और GitHub secret YOUTUBE_TOKEN में डालें।")
+        send_telegram("❌ Title Doctor: YT_TOKEN_JSON में title बदलने की अनुमति (youtube scope) नहीं है।\n"
+                      "PC पर get_token.py चलाकर नया token बनाएँ और GitHub secret YT_TOKEN_JSON में डालें।")
         raise SystemExit(1)
     run(youtube, datetime.now(timezone.utc), mode)
 

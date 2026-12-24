@@ -39,7 +39,7 @@ State (बॉट खुद बदलता है): `auto_done.json`, `yt_slots/
 
 ## AI और Secrets
 
-Gemini (3 keys, `gemini-3.6-flash`) → Groq। Secrets (सिर्फ़ नाम): `GEMINI_API_KEY_1/2/3`, `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `YT_CLIENT_SECRETS_JSON`, `YT_TOKEN_JSON`
+Gemini (3 keys, मॉडल क्रम `GEMINI_MODELS`: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`) → Groq। Secrets (सिर्फ़ नाम): `GEMINI_API_KEY_1/2/3`, `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `YT_CLIENT_SECRETS_JSON`, `YT_TOKEN_JSON`
 
 `README_SETUP_tech_review.md` पुराना सेटअप-गाइड है।
 
@@ -53,3 +53,4 @@ Gemini (3 keys, `gemini-3.6-flash`) → Groq। Secrets (सिर्फ़ न�
 
 - 2026-12-22: README लिखा (कोड पढ़कर)।
 - 2026-12-24: Title Doctor जोड़ा (auto mode, Groq backup)।
+- 2026-12-24: Gemini मॉडल का नया क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। एक मॉडल सारी keys पर आज़माया जाता है, फिर अगला। workflow में `GEMINI_MODELS` से क्रम बदल सकते हैं। नकली API जवाब से जाँचा; असली रन पर जाँच बाकी।

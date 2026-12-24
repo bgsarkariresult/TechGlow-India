@@ -44,7 +44,7 @@ GEMINI_API_KEYS = [k for k in GEMINI_API_KEYS if k]  # sirf khali nahi wale keys
 if not GEMINI_API_KEYS:
     print("⚠️ Warning: Koi bhi GEMINI_API_KEY_1/2/3 nahi mila. GitHub Secrets check karo!")
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL_NAME", "").strip() or "gemini-3.6-flash"
+GEMINI_MODELS = [m.strip() for m in (os.getenv("GEMINI_MODELS") or "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash").split(",") if m.strip()]
 
 # Har key ke liye seedha Google ka official client (g4f nahi — g4f ab paid "cake credits" maangta hai)
 GEMINI_CLIENTS = []
@@ -310,13 +310,13 @@ OUTPUT FORMAT (Strictly valid JSON only):
         base_prompt = prompt_override
 
     # Step 1: Gemini — 3 KEY ROTATION
-    for key_label, gclient in GEMINI_CLIENTS:
+    for model, key_label, gclient in [(m, k, c) for m in GEMINI_MODELS for k, c in GEMINI_CLIENTS]:
         for attempt in range(1, max_retries + 1):
             try:
-                print(f"🔄 AI Attempt {attempt}/{max_retries} with {GEMINI_MODEL} ({key_label})...")
+                print(f"🔄 AI Attempt {attempt}/{max_retries} with {model} ({key_label})...")
 
                 response = gclient.models.generate_content(
-                    model=GEMINI_MODEL,
+                    model=model,
                     contents=base_prompt,
                     config=genai_types.GenerateContentConfig(
                         temperature=0.85,
@@ -329,17 +329,19 @@ OUTPUT FORMAT (Strictly valid JSON only):
                 if json_data and "video_script" in json_data:
 
                     HINGLISH_SCRIPT = json_data.get("hinglish_script", "") or ""
-                    print(f"✅ Successfully generated with {key_label} ({GEMINI_MODEL})")
+                    print(f"✅ Successfully generated with {key_label} ({model})")
                     return json_data
                 print(f"⚠️ Attempt {attempt} with {key_label}: JSON me video_script nahi mila")
 
             except Exception as e:
-                print(f"⚠️ Attempt {attempt} with {key_label} ({GEMINI_MODEL}) failed: {e}")
+                print(f"⚠️ Attempt {attempt} with {key_label} ({model}) failed: {e}")
+                if "429" in str(e) or "404" in str(e):   # quota ख़त्म / मॉडल बंद: तुरंत अगला
+                    break
                 # 503 (high demand) / 429 (limit) par thoda zyada ruko
                 time.sleep(8 * attempt if any(c in str(e) for c in ("503", "429", "UNAVAILABLE")) else 1.5)
 
-        print(f"➡️ {key_label} fail ho gayi, agli key try kar rahe hain (agar available ho)...")
-        notify_telegram(f"⚠️ Gemini {key_label} fail ho gayi, agli key try ho rahi hai...")
+        print(f"➡️ {key_label} ({model}) fail, agla model/key try...")
+        notify_telegram(f"⚠️ Gemini {key_label} ({model}) fail, agla try ho raha hai...")
 
     # Step 2: Groq (Gemini ki teeno keys fail hone par)
     if GROQ_CLIENT:

@@ -720,11 +720,12 @@ Return ONLY JSON with these keys:
 
 RULES: use ONLY the verified facts. Never invent ratings, numbers, awards, warranty or performance claims.
 Do not mention price inside badges. Keep everything short and bold."""
-    for api_key in keys[:2]:
+    models = [m.strip() for m in (os.getenv("GEMINI_MODELS") or "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash").split(",") if m.strip()]
+    for model, api_key in [(m, k) for m in models for k in keys[:2]]:
         try:
             client = genai.Client(api_key=api_key)
             resp = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL_NAME", "gemini-3.6-flash").strip() or "gemini-3.6-flash",
+                model=model,
                 contents=prompt,
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.6),
             )

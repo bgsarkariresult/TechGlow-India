@@ -1,9 +1,8 @@
 name: Backup Stock
 
 on:
-  # Har video run ke ant me bhi check hota hai (tech-review-bot.yml); cron backup hai
+  # Khali time wala check har video run ke ant me hota hai (tech-review-bot.yml); yahan sirf din me 1 baar refill
   schedule:
-    - cron: "10,40 0-17 * * *"   # IST 05:40 - 23:10: khali time me stock lagao
     - cron: "25 18 * * *"        # IST raat 23:55: stock dobara bharo
   workflow_dispatch:
     inputs:
@@ -33,7 +32,7 @@ env:
 
 jobs:
   fill:
-    if: github.event.schedule == '10,40 0-17 * * *' || inputs.task == 'fill'
+    if: inputs.task == 'fill'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

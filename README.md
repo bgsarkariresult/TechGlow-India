@@ -7,7 +7,7 @@
 | Workflow | कब चलता है | क्या करता है |
 |---|---|---|
 | `tech-review-bot.yml` | हाथ से (`article_url`, या खाली + `auto=true`), या हर 5 मिनट का cron जो Telegram का लिंक उठाता है | `tech_review_bot.py`: रिव्यू वीडियो → YouTube |
-| `stock.yml` (Backup Stock) | cron (IST 05:40–23:10 हर 30 मिनट, और रात 23:55) + हर वीडियो रन के बाद | बैकअप वीडियो भरना/लगाना |
+| `stock.yml` (Backup Stock) | cron दिन में 1 बार (रात 23:55 IST) + हर वीडियो रन के बाद | बैकअप वीडियो भरना/लगाना |
 | `title-doctor.yml` (Title Doctor) | हर 15 मिनट / हाथ से | public वीडियो का title बदलता है: 1 घंटे पर 50 से कम, 24 घंटे पर 100 से कम, 48 घंटे पर 200 से कम views (ज़्यादा से ज़्यादा 3 बार, 72 घंटे तक); आख़िरी बदलाव के 48 घंटे बाद रिपोर्ट |
 | `static.yml` | push / हाथ से | GitHub Pages |
 
@@ -55,3 +55,4 @@ Gemini (3 keys, मॉडल क्रम `GEMINI_MODELS`: `gemini-3.5-flash-lit
 - 2026-12-24: Title Doctor जोड़ा (auto mode, Groq backup)।
 - 2026-12-24: Gemini मॉडल का नया क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। एक मॉडल सारी keys पर आज़माया जाता है, फिर अगला। workflow में `GEMINI_MODELS` से क्रम बदल सकते हैं। नकली API जवाब से जाँचा; असली रन पर जाँच बाकी।
 - 2026-12-24: Title Doctor का नया नियम: 1 घंटा/50, 24 घंटे/100, 48 घंटे/200; 3 बार तक; colon के दोनों तरफ़ space। नकली डेटा से जाँचा।\n
+- 2026-12-25: Backup Stock का हर 30 मिनट वाला cron हटाया; अब cron सिर्फ़ रात 23:55 IST पर (refill)। खाली slot की जाँच वीडियो रन के अंत में पहले की तरह होती है।

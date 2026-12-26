@@ -16,6 +16,7 @@ import kokoro_voice
 import yt_schedule
 import auto_article
 import stock_manager
+import product_video
 
 # PATCH: Fix moviepy ANTIALIAS issue
 if not hasattr(Image, 'ANTIALIAS'):
@@ -171,8 +172,8 @@ def extract_tech_review_content(url):
 
         if '|' in title_text:
             title_text = title_text.split('|')[0].strip()
-        elif '-' in title_text and len(title_text) > 40:
-            title_text = title_text.split('-')[0].strip()
+        elif ' - ' in title_text and len(title_text) > 40:
+            title_text = title_text.split(' - ')[0].strip()
 
         body = (
             soup.find('div', class_='post-body') or
@@ -209,7 +210,7 @@ def extract_tech_review_content(url):
                     specs['pros'] = text
                 if ('Cons' in text or 'Kamiya' in text or 'Bad' in text) and 'cons' not in specs:
                     specs['cons'] = text
-                if ('Driver' in text or 'Watt' in text or 'W' in text or 'Sound' in text) and 'audio' not in specs:
+                if ('Driver' in text or 'Watt' in text or 'Sound' in text or re.search(r'\d\s*W\b', text)) and 'audio' not in specs:
                     specs['audio'] = text
 
         if not content_text or len(content_text.strip()) < 50:
@@ -249,15 +250,18 @@ def _parse_ai_json(raw_text):
     return json_data
 
 
-def generate_youtube_assets_tech(title, content, specs, max_retries=3, prompt_override=None):
+def generate_youtube_assets_tech(title, content, specs, max_retries=3, prompt_override=None, product=None):
     global HINGLISH_SCRIPT
     HINGLISH_SCRIPT = ""
     print("🤖 Generating Tech Review YouTube Assets...")
 
     specs_text = "\n".join([f"- {k}: {v}" for k, v in specs.items() if v])
-    product_name = title.split(':')[0] if ':' in title else title[:30]
+    if product:
+        product_name = product_video.short_name(product)
+    else:
+        product_name = product_video.short_name({"short_name": title.split(':')[0]})
 
-    price = "₹2,699"
+    price = ""   # asli keemat na mile to khaali; kabhi andaza nahi
     for key, value in specs.items():
         if 'price' in key.lower() or '₹' in str(value):
             price_match = re.search(r'₹[\d,]+', str(value))
@@ -273,7 +277,7 @@ Create content for a YouTube video based on this Tech Review Blog Post:
 
 PRODUCT NAME: {product_name}
 TITLE: {title}
-PRICE: {price}
+PRICE: {price or "not available - do not mention any price"}
 
 SPECIFICATIONS:
 {specs_text}
@@ -296,7 +300,7 @@ OUTPUT FORMAT (Strictly valid JSON only):
   "seo_title": [
     "🔥 {product_name} Review 2026: खरीदने से पहले ये वीडियो ज़रूर देखो!",
     "{product_name} - मत खरीदो जब तक ये Review ना देख लो | Real Test",
-    "सिर्फ {price} में इतना कुछ? {product_name} Full Honest Review"
+    "{product_name} Full Honest Review : फ़ायदे और कमियाँ"
   ],
   "video_script": "Complete script in pure Devanagari Hindi starting with a powerful unique hook",
   "hinglish_script": "Exactly the same script as video_script, same sentences and same order, but written in natural Hinglish using Roman letters. Keep English words (product names, German engineering, battery, display, price) in normal English spelling. No Devanagari.",
@@ -305,6 +309,9 @@ OUTPUT FORMAT (Strictly valid JSON only):
   "hashtags": "#hashtag1 #hashtag2 #hashtag3"
 }}
 """
+
+    if product:
+        base_prompt += product_video.prompt_extra(product)
 
     if prompt_override:
         base_prompt = prompt_override
@@ -381,7 +388,7 @@ OUTPUT FORMAT (Strictly valid JSON only):
         "seo_title": [
             f"🔥 {product_name} Review 2026: खरीदने से पहले ये वीडियो ज़रूर देखो!",
             f"{product_name} - मत खरीदो जब तक ये Review ना देख लो | Real Test",
-            f"सिर्फ {price} में इतना कुछ? {product_name} Full Honest Review"
+            f"{product_name} Full Honest Review"
         ],
         "video_script": f"क्या आपको भी {product_name} खरीदने से पहले डर लगता है कि पैसा बर्बाद हो जाएगा? आज के वीडियो में हम इसकी पूरी सच्चाई खोलकर रख देंगे। कीमत, बैटरी, साउंड क्वालिटी और असली रिव्यू — सब कुछ बिना किसी लापरवाही के।",
         "seo_description": f"Complete honest review of {product_name}. Price, features, pros & cons. Watch before you buy!",
@@ -1304,7 +1311,13 @@ def main():
         notify_telegram(f"❌ Article scrape fail/short content.\n🔗 {post_url}")
         return
 
-    ai_data = generate_youtube_assets_tech(blog_title, blog_content, specs)
+    # site ke product ka naam, specs aur keemat products.json se (page text se andaza nahi)
+    product = product_video.find_product(post_url)
+    if product:
+        blog_title = product_video.short_name(product)
+        specs = product_video.page_specs(product)
+
+    ai_data = generate_youtube_assets_tech(blog_title, blog_content, specs, product=product)
     if not ai_data:
         notify_telegram("❌ AI script generation fail ho gaya, video nahi banaya.")
         return
@@ -1368,13 +1381,26 @@ def main():
         print("⚪ Custom thumbnail upload is OFF; skipping Gemini thumbnail generation.")
 
     script_text = ai_data.get("video_script", "")
+    if product:
+        parts, real_sections = product_video.sections(ai_data)
+        if real_sections:
+            script_text = "\n\n".join(text for _, text in parts)
     audio_ok = generate_male_voice(script_text, audio_file)
 
     if not audio_ok or not os.path.exists(audio_file):
         print("⚠️ Automation ruk gaya: audio nahi ban paayi.")
         return
 
-    video_created = create_video(audio_file, post_url, selected_title, video_file, script_text)
+    video_created = False
+    if product:
+        video_created, chapter_text = product_video.create_video(
+            product, ai_data, audio_file, video_file, MAX_VIDEO_SECONDS)
+        if video_created:
+            seo_desc = product_video.description(product, seo_desc, chapter_text)
+        else:
+            notify_telegram("⚠️ Slide video nahi bana, purana webpage wala video ban raha hai.")
+    if not video_created:
+        video_created = create_video(audio_file, post_url, selected_title, video_file, script_text)
     if not video_created or not os.path.exists(video_file):
         notify_telegram("❌ Video build fail ho gaya, YouTube upload skip.")
         return

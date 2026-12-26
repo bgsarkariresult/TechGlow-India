@@ -1,9 +1,8 @@
-"""Product review video: webpage scroll ki jagah slides (परिचय, स्पेक्स, फ़ायदे-कमियाँ, कीमत),
-caption, dheema sangeet aur YouTube chapters. Saara data site ke data/products.json se.
+"""Product review video: website ke screenshot wali slides, beech beech me product photo,
+har slide badalne par mouse click, caption, dheema sangeet aur YouTube chapters.
 """
 import json
 import math
-import os
 import re
 import shutil
 import subprocess
@@ -16,7 +15,6 @@ import requests
 from PIL import Image, ImageDraw, ImageFont
 
 from auto_article import PRODUCTS_URL
-from title_doctor import numbers
 
 ROOT = Path(__file__).resolve().parent
 FONT = str(ROOT / "assets/fonts/Poppins-Bold.ttf")
@@ -27,6 +25,9 @@ YELLOW, WHITE, GREY = (250, 204, 21), (248, 250, 252), (148, 163, 184)
 GREEN, RED = (74, 222, 128), (248, 113, 113)
 SECTIONS = (("intro", "परिचय"), ("specs", "स्पेक्स"), ("pros_cons", "फ़ायदे-कमियाँ"), ("price", "कीमत"))
 MIN_CHAPTER = 10  # YouTube: har chapter kam se kam 10 second
+SLIDE_SECONDS = 6.0   # ek slide kitni der
+PHOTO_EVERY = 3       # har teesri slide product photo
+MAX_SHOTS = 14
 
 
 # ---------- data ----------
@@ -71,12 +72,10 @@ VERIFIED PRODUCT DATA (use only these facts and numbers):
 {json.dumps(data, ensure_ascii=False)}
 If price is empty, never mention any price.
 
-ADD TWO MORE KEYS TO THE SAME JSON:
+ADD ONE MORE KEY TO THE SAME JSON:
   "sections": {{"intro": "...", "specs": "...", "pros_cons": "...", "price": "price and verdict"}}
      video_script split into these four parts, in this order, pure Devanagari Hindi, each at least 60 words.
      Joined together they are the whole video_script.
-  "slides": {{"specs": [{{"label": "short Hindi label", "value": "very short value"}}] (max 6),
-             "pros": ["short Devanagari line"] (max 4), "cons": ["short Devanagari line"] (max 3)}}
 """
 
 
@@ -84,28 +83,6 @@ def _clean(text):
     """Jo nishaan font me nahi (emoji waghera) unhe hatao."""
     text = re.sub(r"[^\x20-\x7e\u0900-\u097f\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u20b9\u200c\u200d]", " ", str(text or ""))
     return " ".join(text.split())
-
-
-def slide_data(product, ai_data):
-    """AI ka Hindi slide text; jis line me data se bahar ka ank ho wo nahi. Kuch na bache to asli data."""
-    allowed = numbers(json.dumps(product, ensure_ascii=False))
-    ai = (ai_data or {}).get("slides")
-    ai = ai if isinstance(ai, dict) else {}
-
-    def ok(text):
-        return bool(_clean(text)) and numbers(text) <= allowed
-
-    def lines(key, limit):
-        raw = ai.get(key) if isinstance(ai.get(key), list) else []
-        good = [_clean(x) for x in raw if isinstance(x, str) and ok(x)]
-        return (good or [_clean(x) for x in product.get(key) or []])[:limit]
-
-    raw = ai.get("specs") if isinstance(ai.get("specs"), list) else []
-    specs = [(_clean(s.get("label")), _clean(s.get("value"))) for s in raw
-             if isinstance(s, dict) and ok(s.get("label")) and ok(s.get("value"))]
-    if not specs:
-        specs = [(_clean(k), _clean(v)) for k, v in page_specs(product).items() if k != "price"]
-    return {"specs": specs[:6], "pros": lines("pros", 4), "cons": lines("cons", 3)}
 
 
 def sections(ai_data):
@@ -147,7 +124,7 @@ def description(product, base, chapter_text):
     return "\n\n".join(top + [base])
 
 
-# ---------- drawing ----------
+# ---------- slides ----------
 def _font(size):
     return ImageFont.truetype(FONT, size)
 
@@ -164,117 +141,100 @@ def _wrap(draw, text, font, width):
     return out + ([line] if line else [])
 
 
-def _fit(draw, text, width, height, size, smallest=22):
-    """Box me aane wala sabse bada font; phir bhi na aaye to aakhri line par '…'."""
-    while True:
-        font = _font(size)
-        lines = _wrap(draw, text, font, width)
-        step = int(size * 1.45)
-        if len(lines) * step <= height and all(draw.textlength(x, font=font) <= width for x in lines):
-            return font, lines, step
-        if size <= smallest:
-            lines = lines[:max(1, height // step)]
-            last = lines[-1] + "…"
-            while len(last) > 1 and draw.textlength(last, font=font) > width:
-                last = last[:-2] + "…"
-            return font, lines[:-1] + [last], step
-        size -= 4
+def take_screenshots(url, folder):
+    """Product page ke upar se neeche tak screenshot (related products wale hisse se pehle tak)."""
+    from playwright.sync_api import sync_playwright
+
+    paths = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(viewport={"width": W, "height": H})
+            page.goto(url, wait_until="domcontentloaded", timeout=60000)
+            try:
+                page.wait_for_load_state("networkidle", timeout=10000)
+            except Exception:
+                pass
+            page.evaluate("document.body.style.zoom = '1.7'")
+            page.wait_for_timeout(1500)
+            end = page.evaluate("""() => {
+                const h = [...document.querySelectorAll('h2,h3,h4')]
+                    .find(e => /related|similar|you may also|more products/i.test(e.innerText));
+                return h ? h.getBoundingClientRect().top + window.scrollY
+                         : document.documentElement.scrollHeight;
+            }""")
+            last = max(0, int(end) - H)
+            count = min(MAX_SHOTS, last // int(H * 0.75) + 2) if last else 1
+            for i in range(count):
+                page.evaluate(f"window.scrollTo(0, {last * i // max(1, count - 1)})")
+                page.wait_for_timeout(700)   # lazy images load ho jayein
+                path = folder / f"shot_{i:02d}.png"
+                page.screenshot(path=str(path))
+                paths.append(path)
+        finally:
+            browser.close()
+    return paths
 
 
-def _text(draw, x, y, width, height, text, size, color):
-    font, lines, step = _fit(draw, text, width, height, size)
-    for line in lines:
-        draw.text((x, y), line, font=font, fill=color)
-        y += step
-    return y
-
-
-def _base(index, name):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    d.text((80, 42), "TechGlow India", font=_font(40), fill=YELLOW)
-    font, lines, _ = _fit(d, name, 1100, 50, 32)
-    d.text((1840, 48), lines[0], font=font, fill=GREY, anchor="ra")
-    for i, (_, title) in enumerate(SECTIONS):
-        x, color = 80 + i * 445, YELLOW if i == index else GREY
-        d.rounded_rectangle((x, 1035, x + 425, 1045), 5, fill=YELLOW if i == index else CARD)
-        d.text((x + 212, 990), title, font=_font(28), fill=color, anchor="ma")
-    return img, d
-
-
-def _photo(img, photo, box):
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle(box, 30, fill=(255, 255, 255))
-    width, height = box[2] - box[0] - 60, box[3] - box[1] - 60
-    scale = min(width / photo.width, height / photo.height)
-    fitted = photo.resize((int(photo.width * scale), int(photo.height * scale)), Image.Resampling.LANCZOS)
-    img.paste(fitted, ((box[0] + box[2] - fitted.width) // 2, (box[1] + box[3] - fitted.height) // 2))
-
-
-def load_photo(product):
+def load_photos(product, limit=5):
+    photos, seen = [], set()
     for url in (product.get("images") or []) + [product.get("image")]:
-        if not url:
+        if not url or url in seen or len(photos) >= limit:
             continue
+        seen.add(url)
         try:
             r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
             r.raise_for_status()
-            return Image.open(BytesIO(r.content)).convert("RGB")
+            photos.append(Image.open(BytesIO(r.content)).convert("RGB"))
         except Exception as e:
             print(f"ℹ️ Product photo nahi mili: {e}")
-    return None
+    return photos
 
 
-def build_slides(product, data, photo):
-    name = _clean(short_name(product))
-    slides = []
+def photo_slide(photo):
+    img = Image.new("RGB", (W, H), BG)
+    ImageDraw.Draw(img).rounded_rectangle((260, 60, 1660, 830), 30, fill=(255, 255, 255))
+    scale = min(1340 / photo.width, 720 / photo.height)
+    fitted = photo.resize((int(photo.width * scale), int(photo.height * scale)), Image.Resampling.LANCZOS)
+    img.paste(fitted, ((W - fitted.width) // 2, 445 - fitted.height // 2))
+    return img
 
-    # 1. parichay
-    img, d = _base(0, name)
-    left = 970 if photo else 80
-    if photo:
-        _photo(img, photo, (80, 140, 880, 830))
-    y = _text(d, left, 220, 1840 - left, 450, name, 88, YELLOW)
-    d.text((left, max(y + 40, 700)), "स्पेक्स • फ़ायदे-कमियाँ • कीमत", font=_font(42), fill=GREY)
-    slides.append(img)
 
-    # 2. specs cards
-    img, d = _base(1, name)
-    d.text((80, 135), "मुख्य स्पेक्स", font=_font(64), fill=WHITE)
-    for i, (label, value) in enumerate(data["specs"]):
-        x, y = 80 + (i % 3) * 595, 270 + (i // 3) * 295
-        d.rounded_rectangle((x, y, x + 565, y + 265), 28, fill=CARD)
-        _text(d, x + 35, y + 25, 495, 55, label, 34, GREY)
-        _text(d, x + 35, y + 95, 495, 155, value, 56, YELLOW)
-    slides.append(img)
+def plan_slides(duration, shots, photos):
+    """[(shuru, kaunsi image)]; screenshot upar se neeche ke kram me, har teesri slide photo."""
+    count = max(1, round(duration / SLIDE_SECONDS))
+    is_photo = [bool(photos) and i % PHOTO_EVERY == PHOTO_EVERY - 1 for i in range(count)]
+    shot_slots, shot_no, photo_no, plan = is_photo.count(False), 0, 0, []
+    for i, use_photo in enumerate(is_photo):
+        if use_photo:
+            key = ("photo", photo_no % len(photos))
+            photo_no += 1
+        else:
+            key = ("shot", shot_no * len(shots) // shot_slots)
+            shot_no += 1
+        if not plan or plan[-1][1] != key:
+            plan.append((duration * i / count, key))
+    return plan
 
-    # 3. fayde - kamiyan
-    img, d = _base(2, name)
-    for x, head, color, items in ((80, "फ़ायदे", GREEN, data["pros"]), (980, "कमियाँ", RED, data["cons"])):
-        d.rounded_rectangle((x, 140, x + 860, 830), 30, fill=CARD, outline=color, width=4)
-        d.text((x + 45, 165), head, font=_font(64), fill=color)
-        slot = 540 // max(1, len(items))
-        for i, item in enumerate(items):
-            y = 285 + i * slot
-            d.ellipse((x + 45, y + 18, x + 65, y + 38), fill=color)
-            _text(d, x + 92, y, 730, slot - 12, item, 38, WHITE)
-    slides.append(img)
 
-    # 4. keemat
-    img, d = _base(3, name)
-    left = 880 if photo else 80
-    if photo:
-        _photo(img, photo, (80, 140, 780, 830))
-    price = _clean(product.get("price"))
-    if price:
-        d.text((left, 230), "साइट पर दर्ज कीमत", font=_font(46), fill=GREY)
-        _text(d, left, 320, 960, 280, price, 180, YELLOW)
-        if product.get("date"):
-            d.text((left, 590), f"तारीख़ : {_clean(product['date'])}", font=_font(36), fill=WHITE)
-        d.text((left, 655), "कीमत बदल सकती है", font=_font(36), fill=WHITE)
-    else:
-        _text(d, left, 330, 960, 300, "ताज़ा कीमत description के लिंक पर देखें", 72, YELLOW)
-    slides.append(img)
-    return slides
+def add_caption(slide, caption):
+    img = slide.copy()
+    if caption:
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle((160, 900, 1760, 1035), 22, fill=DARK, outline=YELLOW, width=3)
+        size = 40
+        while True:
+            font = _font(size)
+            lines = _wrap(d, caption, font, 1520)
+            if len(lines) <= 2 or size <= 24:
+                break
+            size -= 4
+        step = int(size * 1.45)
+        y = 967 - step * len(lines[:2]) / 2
+        for line in lines[:2]:
+            d.text((960, y + step / 2), line, font=font, fill=WHITE, anchor="mm")
+            y += step
+    return img
 
 
 def caption_chunks(text, words=9):
@@ -282,32 +242,48 @@ def caption_chunks(text, words=9):
     return [" ".join(all_words[i:i + words]) for i in range(0, len(all_words), words)] or [""]
 
 
-def add_caption(slide, caption):
-    img = slide.copy()
-    if caption:
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle((160, 855, 1760, 970), 22, fill=DARK, outline=YELLOW, width=3)
-        font, lines, step = _fit(d, caption, 1520, 105, 36)
-        y = 912 - step * len(lines) / 2
-        for line in lines:
-            d.text((960, y + step / 2), line, font=font, fill=WHITE, anchor="mm")
-            y += step
-    return img
+def caption_times(parts, duration):
+    """[(shuru, caption)] poore video ke liye."""
+    out = []
+    for (_, text), (start, length) in zip(parts, section_times(parts, duration)):
+        chunks = caption_chunks(text)
+        total = sum(len(c) for c in chunks) or 1
+        for chunk in chunks:
+            out.append((start, chunk))
+            start += length * len(chunk) / total
+    return out
 
 
 # ---------- audio / video ----------
+def _write_wav(path, samples, rate):
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes((np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes())
+
+
+def make_clicks(path, times, duration, rate=44100):
+    """Har slide badalne ke samay mouse click (dabana + chhodna)."""
+    n = int(rate * 0.012)
+    noise = np.random.default_rng(1).uniform(-1, 1, n)
+    tick = np.diff(noise, prepend=0) * np.exp(-np.arange(n) / (rate * 0.002))
+    tick /= np.abs(tick).max()
+    track = np.zeros(int(rate * duration) + rate)
+    for t in times:
+        for offset, level in ((0.0, 0.5), (0.09, 0.3)):
+            i = int((t + offset) * rate)
+            track[i:i + n] += tick * level
+    _write_wav(path, track, rate)
+
+
 def make_music(path, seconds_per_chord=4.0, rate=44100):
     """Chaar chord ki naram dhun (khud bani, koi copyright nahi); ffmpeg ise loop karta hai."""
     chords = ((261.63, 329.63, 392.00), (220.00, 261.63, 329.63), (174.61, 220.00, 261.63), (196.00, 246.94, 293.66))
     t = np.arange(int(rate * seconds_per_chord)) / rate
     fade = np.clip(np.minimum(t, seconds_per_chord - t) / 0.8, 0, 1)
     parts = [sum(np.sin(2 * math.pi * f * t) + 0.3 * np.sin(math.pi * f * t) for f in c) / 4 * fade for c in chords]
-    data = (np.concatenate(parts) * 0.8 * 32767).astype("<i2")
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(rate)
-        w.writeframes(data.tobytes())
+    _write_wav(path, np.concatenate(parts) * 0.8, rate)
 
 
 def audio_seconds(path):
@@ -316,7 +292,7 @@ def audio_seconds(path):
     return float(out.stdout.strip())
 
 
-def create_video(product, ai_data, audio_path, output_path, max_seconds=480):
+def create_video(product, url, ai_data, audio_path, output_path, max_seconds=480):
     """Video banao; (True, chapters) ya fail hone par (False, "")."""
     work = Path("temp_slides")
     try:
@@ -324,22 +300,35 @@ def create_video(product, ai_data, audio_path, output_path, max_seconds=480):
         work.mkdir()
         duration = min(audio_seconds(audio_path), max_seconds)
         parts, real_sections = sections(ai_data)
-        slides = build_slides(product, slide_data(product, ai_data), load_photo(product))
+        shots = take_screenshots(url, work)
+        if not shots:
+            raise RuntimeError("Website ka screenshot nahi bana")
+        photos = load_photos(product)
+        slides = plan_slides(duration, shots, photos)
+        captions = caption_times(parts, duration)
 
-        listing, frame = [], 0
-        for slide, (_, text), (_, length) in zip(slides, parts, section_times(parts, duration)):
-            chunks = caption_chunks(text)
-            total = sum(len(c) for c in chunks) or 1
-            for chunk in chunks:
-                seconds = length * (len(chunk) / total if chunk else 1)
-                if seconds <= 0:
-                    continue
-                name = f"f{frame:04d}.png"
-                add_caption(slide, chunk).save(work / name, compress_level=1)
-                listing.append(f"file '{name}'\nduration {seconds:.3f}")
-                frame += 1
-        listing.append(f"file 'f{frame - 1:04d}.png'")   # concat demuxer: aakhri frame dobara
+        def base(key):
+            kind, index = key
+            if kind == "photo":
+                return photo_slide(photos[index])
+            return Image.open(shots[index]).convert("RGB")
+
+        # har slide ya caption badalne par naya frame
+        cuts = sorted({round(t, 3) for t, _ in slides + captions if t < duration} | {round(duration, 3)})
+        listing, current = [], (None, None)
+        for frame, (start, end) in enumerate(zip(cuts, cuts[1:])):
+            key = [k for t, k in slides if t <= start + 0.001][-1]
+            caption = [c for t, c in captions if t <= start + 0.001][-1]
+            if key != current[0]:
+                current = (key, base(key))
+            name = f"f{frame:04d}.png"
+            add_caption(current[1], caption).save(work / name, compress_level=1)
+            listing.append(f"file '{name}'\nduration {end - start:.3f}")
+        listing.append(f"file '{name}'")   # concat demuxer: aakhri frame dobara
         (work / "list.txt").write_text("\n".join(listing), encoding="utf-8")
+
+        clicks = work / "clicks.wav"
+        make_clicks(clicks, [t for t, _ in slides[1:]], duration)
 
         music = MUSIC_FILE
         if not music.exists():
@@ -347,10 +336,10 @@ def create_video(product, ai_data, audio_path, output_path, max_seconds=480):
             make_music(music)
         subprocess.run([
             "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"),
-            "-i", audio_path, "-stream_loop", "-1", "-i", str(music),
+            "-i", audio_path, "-stream_loop", "-1", "-i", str(music), "-i", str(clicks),
             "-filter_complex",
             "[2:a]volume=0.07,aresample=44100[m];[1:a]aresample=44100[v];"
-            "[v][m]amix=inputs=2:duration=first:normalize=0[a]",
+            "[v][m][3:a]amix=inputs=3:duration=first:normalize=0[a]",
             "-map", "0:v", "-map", "[a]", "-vf", "fps=24,format=yuv420p",
             "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage",
             "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-t", f"{duration:.3f}", "-movflags", "+faststart",

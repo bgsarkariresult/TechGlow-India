@@ -1394,7 +1394,7 @@ def main():
     video_created = False
     if product:
         video_created, chapter_text = product_video.create_video(
-            product, ai_data, audio_file, video_file, MAX_VIDEO_SECONDS)
+            product, post_url, ai_data, audio_file, video_file, MAX_VIDEO_SECONDS)
         if video_created:
             seo_desc = product_video.description(product, seo_desc, chapter_text)
         else:

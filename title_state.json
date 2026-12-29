@@ -126,7 +126,7 @@
     "old_title": "स्मार्ट टीवी खरीदने की पूरी गाइड | Panel, Resolution & Sound Explained",
     "new_title": "स्मार्ट टीवी खरीदने की पूरी जानकारी : पैनल, रिज़ॉल्यूशन और साउंड गाइड",
     "views_before": 0,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-27T13:40:36.794560+00:00",
     "stages": [
       0,
@@ -138,7 +138,9 @@
       "सही स्मार्ट टीवी कैसे चुनें : पैनल, रिज़ॉल्यूशन और साउंड गाइड",
       "स्मार्ट टीवी कैसे खरीदें : पैनल, रिज़ॉल्यूशन और साउंड की पूरी जानकारी",
       "स्मार्ट टीवी खरीदने की पूरी जानकारी : पैनल, रिज़ॉल्यूशन और साउंड गाइड"
-    ]
+    ],
+    "checked_at": "2026-12-29T20:11:39.885629+00:00",
+    "views_after": 2
   },
   "TbKU5qwjRQM": {
     "old_title": "🔥 1299 रुपये में 20000mAh बैटरी? Portronics Power Bank खरीदने से पहले ये सच जान लो!",
@@ -262,7 +264,7 @@
     "old_title": "🔥 THDJG Nano Glass for DJI Mavic Review: खरीदने से पहले ये सच जान लो!",
     "new_title": "THDJG Nano Glass for DJI Mavic Air 2S Review & Testing",
     "views_before": 13,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-27T13:40:36.794560+00:00",
     "stages": [
       3
@@ -270,13 +272,15 @@
     "history": [
       "🔥 THDJG Nano Glass for DJI Mavic Review: खरीदने से पहले ये सच जान लो!",
       "THDJG Nano Glass for DJI Mavic Air 2S Review & Testing"
-    ]
+    ],
+    "checked_at": "2026-12-29T20:11:39.885629+00:00",
+    "views_after": 17
   },
   "Jo8GaBzHkSk": {
     "old_title": "🔥 ₹2,699 में Telegram EarnKaro का सच? सच जाने बिना पैसे मत बर्बाद करो!",
     "new_title": "Telegram EarnKaro Setup Review : क्या यह खरीदने लायक है?",
     "views_before": 3,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-27T13:40:36.794560+00:00",
     "stages": [
       3
@@ -284,13 +288,15 @@
     "history": [
       "🔥 ₹2,699 में Telegram EarnKaro का सच? सच जाने बिना पैसे मत बर्बाद करो!",
       "Telegram EarnKaro Setup Review : क्या यह खरीदने लायक है?"
-    ]
+    ],
+    "checked_at": "2026-12-29T20:11:39.885629+00:00",
+    "views_after": 8
   },
   "PUkJPttvDdg": {
     "old_title": "🔥 Ubrighty Insect Killer Machine Review 2026: खरीदने से पहले ये वीडियो ज़रूर देखो!",
     "new_title": "Ubrighty Insect Killer Machine Review in Hindi",
     "views_before": 15,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-27T13:40:36.794560+00:00",
     "stages": [
       3
@@ -298,22 +304,26 @@
     "history": [
       "🔥 Ubrighty Insect Killer Machine Review 2026: खरीदने से पहले ये वीडियो ज़रूर देखो!",
       "Ubrighty Insect Killer Machine Review in Hindi"
-    ]
+    ],
+    "checked_at": "2026-12-29T20:11:39.885629+00:00",
+    "views_after": 18
   },
   "IkqI8EzW098": {
     "old_title": "🔥 Shopfusionn Full Sleeve Solid Men Jacket Review : मत खरीदो जब तक ये सच ना जान लो!",
-    "new_title": "Shopfusionn Full Sleeve Solid Men Jacket : Detailed Review (Hindi)",
+    "new_title": "Shopfusionn Full Sleeve Solid Men Jacket Review in Hindi",
     "views_before": 1,
     "status": "changed",
-    "changed_at": "2026-12-29T07:26:23.477088+00:00",
+    "changed_at": "2026-12-29T20:11:39.885629+00:00",
     "stages": [
       0,
-      1
+      1,
+      2
     ],
     "history": [
       "🔥 Shopfusionn Full Sleeve Solid Men Jacket Review : मत खरीदो जब तक ये सच ना जान लो!",
       "Shopfusionn Full Sleeve Solid Men Jacket Honest Review हिन्दी में",
-      "Shopfusionn Full Sleeve Solid Men Jacket : Detailed Review (Hindi)"
+      "Shopfusionn Full Sleeve Solid Men Jacket : Detailed Review (Hindi)",
+      "Shopfusionn Full Sleeve Solid Men Jacket Review in Hindi"
     ]
   },
   "0MIOQKHqocU": {
@@ -334,16 +344,18 @@
   },
   "9LrmZzeBKiQ": {
     "old_title": "🔥 Pigeon Healthifry Digital with 360 High Speed Air Review 2026 : खरीदने से पहले ये वीडियो ज़रूर देख",
-    "new_title": "Pigeon Healthifry Digital Air Fryer Review in Hindi : स्पेक्स और फ़ायदे-कमियाँ",
+    "new_title": "Pigeon Healthifry Digital Air Fryer Review in Hindi",
     "views_before": 1,
     "status": "changed",
-    "changed_at": "2026-12-28T22:44:53.871660+00:00",
+    "changed_at": "2026-12-29T20:11:39.885629+00:00",
     "stages": [
-      0
+      0,
+      1
     ],
     "history": [
       "🔥 Pigeon Healthifry Digital with 360 High Speed Air Review 2026 : खरीदने से पहले ये वीडियो ज़रूर देख",
-      "Pigeon Healthifry Digital Air Fryer Review in Hindi : स्पेक्स और फ़ायदे-कमियाँ"
+      "Pigeon Healthifry Digital Air Fryer Review in Hindi : स्पेक्स और फ़ायदे-कमियाँ",
+      "Pigeon Healthifry Digital Air Fryer Review in Hindi"
     ]
   },
   "Hd0D6btpf2A": {
@@ -358,6 +370,20 @@
     "history": [
       "🔥 सिर्फ ₹405 में मिलने वाले इस Bluetooth Speaker का सच उड़ा देगा होश! Don't Buy Before Watching",
       "FFERONS Wireless Bluetooth Speaker Review in Hindi"
+    ]
+  },
+  "Z5p2tyzRipI": {
+    "old_title": "🔥 ₹1,699 की ये Iron कपड़ों को जला देगी? PHILIPS GC1905 Steam Iron Honest Review!",
+    "new_title": "PHILIPS GC1905 Steam Iron Review : फायदे और कमियाँ",
+    "views_before": 0,
+    "status": "changed",
+    "changed_at": "2026-12-29T20:11:39.885629+00:00",
+    "stages": [
+      0
+    ],
+    "history": [
+      "🔥 ₹1,699 की ये Iron कपड़ों को जला देगी? PHILIPS GC1905 Steam Iron Honest Review!",
+      "PHILIPS GC1905 Steam Iron Review : फायदे और कमियाँ"
     ]
   }
 }

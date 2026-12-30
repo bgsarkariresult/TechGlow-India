@@ -146,7 +146,7 @@
     "old_title": "🔥 1299 रुपये में 20000mAh बैटरी? Portronics Power Bank खरीदने से पहले ये सच जान लो!",
     "new_title": "Portronics 20000mAh Power Bank Review : क्या यह खरीदने लायक है?",
     "views_before": 0,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-28T06:59:40.744922+00:00",
     "stages": [
       0,
@@ -158,7 +158,9 @@
       "Portronics 20000mAh Power Bank Review : क्या ₹1,299 में खरीदना सही है?",
       "Portronics 20000mAh Power Bank Review in Hindi",
       "Portronics 20000mAh Power Bank Review : क्या यह खरीदने लायक है?"
-    ]
+    ],
+    "checked_at": "2026-12-30T19:44:41.751515+00:00",
+    "views_after": 6
   },
   "VWr6kXYVcxE": {
     "old_title": "🔥 ₹1,099 का ये Hair Dryer बवाल मचा रहा है! HAVELLS HD3151 Review (सच जान लो)",
@@ -346,18 +348,20 @@
   },
   "9LrmZzeBKiQ": {
     "old_title": "🔥 Pigeon Healthifry Digital with 360 High Speed Air Review 2026 : खरीदने से पहले ये वीडियो ज़रूर देख",
-    "new_title": "Pigeon Healthifry Digital Air Fryer Review in Hindi",
+    "new_title": "Pigeon Healthifry Digital Air Fryer Review : क्या यह बजट एयर फ्रायर खरीदना सही है?",
     "views_before": 1,
     "status": "changed",
-    "changed_at": "2026-12-29T20:11:39.885629+00:00",
+    "changed_at": "2026-12-30T19:44:41.751515+00:00",
     "stages": [
       0,
-      1
+      1,
+      2
     ],
     "history": [
       "🔥 Pigeon Healthifry Digital with 360 High Speed Air Review 2026 : खरीदने से पहले ये वीडियो ज़रूर देख",
       "Pigeon Healthifry Digital Air Fryer Review in Hindi : स्पेक्स और फ़ायदे-कमियाँ",
-      "Pigeon Healthifry Digital Air Fryer Review in Hindi"
+      "Pigeon Healthifry Digital Air Fryer Review in Hindi",
+      "Pigeon Healthifry Digital Air Fryer Review : क्या यह बजट एयर फ्रायर खरीदना सही है?"
     ]
   },
   "Hd0D6btpf2A": {
@@ -378,16 +382,18 @@
   },
   "Z5p2tyzRipI": {
     "old_title": "🔥 ₹1,699 की ये Iron कपड़ों को जला देगी? PHILIPS GC1905 Steam Iron Honest Review!",
-    "new_title": "PHILIPS GC1905 Steam Iron Review : फायदे और कमियाँ",
+    "new_title": "PHILIPS GC1905 Steam Iron Review : फ़ायदे और कमियाँ",
     "views_before": 0,
     "status": "changed",
-    "changed_at": "2026-12-29T20:11:39.885629+00:00",
+    "changed_at": "2026-12-30T19:44:41.751515+00:00",
     "stages": [
-      0
+      0,
+      1
     ],
     "history": [
       "🔥 ₹1,699 की ये Iron कपड़ों को जला देगी? PHILIPS GC1905 Steam Iron Honest Review!",
-      "PHILIPS GC1905 Steam Iron Review : फायदे और कमियाँ"
+      "PHILIPS GC1905 Steam Iron Review : फायदे और कमियाँ",
+      "PHILIPS GC1905 Steam Iron Review : फ़ायदे और कमियाँ"
     ]
   },
   "G-fxz1jbHaM": {
@@ -402,6 +408,20 @@
     "history": [
       "🔥 ₹505 ka Wireless Mouse? Logitech B175 Review : Purana Wired Mouse Phenk Do! Don't Buy Before Watch",
       "Logitech B175 Wireless Mouse Review in Hindi"
+    ]
+  },
+  "DPvs_Pdptx8": {
+    "old_title": "🔥 ₹1,499 के इस Router ने तहलका मचा दिया! Don't Buy Before Watching Mi Router 4A",
+    "new_title": "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है यह बजट राउटर?",
+    "views_before": 0,
+    "status": "changed",
+    "changed_at": "2026-12-30T19:44:41.751515+00:00",
+    "stages": [
+      0
+    ],
+    "history": [
+      "🔥 ₹1,499 के इस Router ने तहलका मचा दिया! Don't Buy Before Watching Mi Router 4A",
+      "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है यह बजट राउटर?"
     ]
   }
 }

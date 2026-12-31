@@ -166,7 +166,7 @@
     "old_title": "🔥 ₹1,099 का ये Hair Dryer बवाल मचा रहा है! HAVELLS HD3151 Review (सच जान लो)",
     "new_title": "HAVEells HD3151 Hair Dryer Review in Hindi",
     "views_before": 3,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-29T07:26:23.477088+00:00",
     "stages": [
       0,
@@ -178,13 +178,15 @@
       "HAVELLS HD3151 Hair Dryer Review in Hindi",
       "HAVELLS HD3151 Hair Dryer Honest Review in Hindi",
       "HAVEells HD3151 Hair Dryer Review in Hindi"
-    ]
+    ],
+    "checked_at": "2026-12-31T19:59:55.512833+00:00",
+    "views_after": 4
   },
   "em_4uQbA38U": {
     "old_title": "🔥 Butterfly Plus 750W Juicer Mixer Grinder Review : खरीदने से पहले ये खतरनाक सच जान लो! 😱",
     "new_title": "Butterfly Plus 750W Juicer Mixer Grinder Review और परफॉरमेंस टेस्ट",
     "views_before": 1,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-29T07:26:23.477088+00:00",
     "stages": [
       0,
@@ -196,7 +198,9 @@
       "Butterfly Plus 750W Juicer Mixer Grinder Review and Performance Test",
       "Butterfly Plus 750W Juicer Mixer Grinder Review : परफॉरमेंस टेस्ट और पूरी जानकारी",
       "Butterfly Plus 750W Juicer Mixer Grinder Review और परफॉरमेंस टेस्ट"
-    ]
+    ],
+    "checked_at": "2026-12-31T19:59:55.512833+00:00",
+    "views_after": 9
   },
   "BvXr9iSTrKQ": {
     "old_title": "लैपटॉप खरीदने से पहले रखें इन बातों का ध्यान | Perfect Laptop Buying Guide",
@@ -384,18 +388,20 @@
   },
   "Z5p2tyzRipI": {
     "old_title": "🔥 ₹1,699 की ये Iron कपड़ों को जला देगी? PHILIPS GC1905 Steam Iron Honest Review!",
-    "new_title": "PHILIPS GC1905 Steam Iron Review : फ़ायदे और कमियाँ",
+    "new_title": "PHILIPS GC1905 Steam Iron Review in Hindi फ़ायदे और कमियाँ",
     "views_before": 0,
     "status": "changed",
-    "changed_at": "2026-12-30T19:44:41.751515+00:00",
+    "changed_at": "2026-12-31T19:59:55.512833+00:00",
     "stages": [
       0,
-      1
+      1,
+      2
     ],
     "history": [
       "🔥 ₹1,699 की ये Iron कपड़ों को जला देगी? PHILIPS GC1905 Steam Iron Honest Review!",
       "PHILIPS GC1905 Steam Iron Review : फायदे और कमियाँ",
-      "PHILIPS GC1905 Steam Iron Review : फ़ायदे और कमियाँ"
+      "PHILIPS GC1905 Steam Iron Review : फ़ायदे और कमियाँ",
+      "PHILIPS GC1905 Steam Iron Review in Hindi फ़ायदे और कमियाँ"
     ]
   },
   "G-fxz1jbHaM": {
@@ -416,16 +422,18 @@
   },
   "DPvs_Pdptx8": {
     "old_title": "🔥 ₹1,499 के इस Router ने तहलका मचा दिया! Don't Buy Before Watching Mi Router 4A",
-    "new_title": "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है यह बजट राउटर?",
+    "new_title": "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है बजट राउटर",
     "views_before": 0,
     "status": "changed",
-    "changed_at": "2026-12-30T19:44:41.751515+00:00",
+    "changed_at": "2026-12-31T19:59:55.512833+00:00",
     "stages": [
-      0
+      0,
+      1
     ],
     "history": [
       "🔥 ₹1,499 के इस Router ने तहलका मचा दिया! Don't Buy Before Watching Mi Router 4A",
-      "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है यह बजट राउटर?"
+      "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है यह बजट राउटर?",
+      "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है बजट राउटर"
     ]
   },
   "2gY2Dvj75rM": {
@@ -440,6 +448,20 @@
     "history": [
       "🔥 ASTRIDE Ergofit BIS Certified Ergonomic High Back Review : मत खरीदो जब तक ये सच ना जान लो! Don't B",
       "ASTRIDE Ergofit Ergonomic High Back Chair Review in Hindi"
+    ]
+  },
+  "eH4D3vM2r2I": {
+    "old_title": "🔥 PHILIPS 2100 W Induction Cooktop Review : क्या ₹3,300 में ये सबसे बेस्ट है? सच उड़ जाएगा!",
+    "new_title": "PHILIPS 2100 W Induction Cooktop Review और Honest Verdict",
+    "views_before": 0,
+    "status": "changed",
+    "changed_at": "2026-12-31T19:59:55.512833+00:00",
+    "stages": [
+      0
+    ],
+    "history": [
+      "🔥 PHILIPS 2100 W Induction Cooktop Review : क्या ₹3,300 में ये सबसे बेस्ट है? सच उड़ जाएगा!",
+      "PHILIPS 2100 W Induction Cooktop Review और Honest Verdict"
     ]
   }
 }

@@ -358,7 +358,7 @@
     "old_title": "🔥 Pigeon Healthifry Digital with 360 High Speed Air Review 2026 : खरीदने से पहले ये वीडियो ज़रूर देख",
     "new_title": "Pigeon Healthifry Digital Air Fryer Review : क्या यह बजट एयर फ्रायर खरीदना सही है?",
     "views_before": 1,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-30T19:44:41.751515+00:00",
     "stages": [
       0,
@@ -370,7 +370,9 @@
       "Pigeon Healthifry Digital Air Fryer Review in Hindi : स्पेक्स और फ़ायदे-कमियाँ",
       "Pigeon Healthifry Digital Air Fryer Review in Hindi",
       "Pigeon Healthifry Digital Air Fryer Review : क्या यह बजट एयर फ्रायर खरीदना सही है?"
-    ]
+    ],
+    "checked_at": "2027-01-01T20:06:32.403075+00:00",
+    "views_after": 3
   },
   "Hd0D6btpf2A": {
     "old_title": "🔥 सिर्फ ₹405 में मिलने वाले इस Bluetooth Speaker का सच उड़ा देगा होश! Don't Buy Before Watching",
@@ -428,18 +430,20 @@
   },
   "DPvs_Pdptx8": {
     "old_title": "🔥 ₹1,499 के इस Router ने तहलका मचा दिया! Don't Buy Before Watching Mi Router 4A",
-    "new_title": "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है बजट राउटर",
+    "new_title": "Mi Router 4A Gigabit Review in Hindi",
     "views_before": 0,
     "status": "changed",
-    "changed_at": "2026-12-31T19:59:55.512833+00:00",
+    "changed_at": "2027-01-01T20:06:32.403075+00:00",
     "stages": [
       0,
-      1
+      1,
+      2
     ],
     "history": [
       "🔥 ₹1,499 के इस Router ने तहलका मचा दिया! Don't Buy Before Watching Mi Router 4A",
       "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है यह बजट राउटर?",
-      "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है बजट राउटर"
+      "Mi Router 4A Gigabit Review : ₹1,499 में कैसा है बजट राउटर",
+      "Mi Router 4A Gigabit Review in Hindi"
     ]
   },
   "2gY2Dvj75rM": {
@@ -460,16 +464,18 @@
   },
   "eH4D3vM2r2I": {
     "old_title": "🔥 PHILIPS 2100 W Induction Cooktop Review : क्या ₹3,300 में ये सबसे बेस्ट है? सच उड़ जाएगा!",
-    "new_title": "PHILIPS 2100 W Induction Cooktop Review और Honest Verdict",
+    "new_title": "PHILIPS 2100W Induction Cooktop Review : क्या यह आपके किचन के लिए सही है?",
     "views_before": 0,
     "status": "changed",
-    "changed_at": "2026-12-31T19:59:55.512833+00:00",
+    "changed_at": "2027-01-01T20:06:32.403075+00:00",
     "stages": [
-      0
+      0,
+      1
     ],
     "history": [
       "🔥 PHILIPS 2100 W Induction Cooktop Review : क्या ₹3,300 में ये सबसे बेस्ट है? सच उड़ जाएगा!",
-      "PHILIPS 2100 W Induction Cooktop Review और Honest Verdict"
+      "PHILIPS 2100 W Induction Cooktop Review और Honest Verdict",
+      "PHILIPS 2100W Induction Cooktop Review : क्या यह आपके किचन के लिए सही है?"
     ]
   },
   "UJxxxotPQEY": {
@@ -484,6 +490,20 @@
     "history": [
       "🔥 Pigeon Special 2 L Review : सिर्फ 948 रुपये में सबसे खतरनाक कुकर? खरीदने से पहले सच जान लो!",
       "Pigeon Special 2 L Cooker Review in Hindi : स्पेक्स और फायदे-कमियाँ"
+    ]
+  },
+  "kNA6PYCPfeU": {
+    "old_title": "🔥 PHILIPS BT3101/15 Review : मत खरीदो जब तक ये खौफनाक सच ना जान लो! 😱",
+    "new_title": "PHILIPS BT3101/15 Trimmer Review : फायदे-कमियाँ और बैटरी लाइफ",
+    "views_before": 2,
+    "status": "changed",
+    "changed_at": "2027-01-01T20:06:32.403075+00:00",
+    "stages": [
+      0
+    ],
+    "history": [
+      "🔥 PHILIPS BT3101/15 Review : मत खरीदो जब तक ये खौफनाक सच ना जान लो! 😱",
+      "PHILIPS BT3101/15 Trimmer Review : फायदे-कमियाँ और बैटरी लाइफ"
     ]
   }
 }

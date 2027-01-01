@@ -318,7 +318,7 @@
     "old_title": "🔥 Shopfusionn Full Sleeve Solid Men Jacket Review : मत खरीदो जब तक ये सच ना जान लो!",
     "new_title": "Shopfusionn Full Sleeve Solid Men Jacket Review in Hindi",
     "views_before": 1,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-29T20:11:39.885629+00:00",
     "stages": [
       0,
@@ -330,13 +330,15 @@
       "Shopfusionn Full Sleeve Solid Men Jacket Honest Review हिन्दी में",
       "Shopfusionn Full Sleeve Solid Men Jacket : Detailed Review (Hindi)",
       "Shopfusionn Full Sleeve Solid Men Jacket Review in Hindi"
-    ]
+    ],
+    "checked_at": "2027-01-01T07:17:26.804315+00:00",
+    "views_after": 3
   },
   "0MIOQKHqocU": {
     "old_title": "🔥 Comfort Solid Single Electric Blanket Review : कड़क ठंड में मत खरीदो जब तक ये सच्चाई ना जान लो!",
     "new_title": "Comfort Solid Single Electric Blanket Review in Hindi",
     "views_before": 1,
-    "status": "changed",
+    "status": "checked",
     "changed_at": "2026-12-30T06:52:46.291247+00:00",
     "stages": [
       0,
@@ -348,7 +350,9 @@
       "Comfort Solid Single Electric Blanket Honest Review in Hindi",
       "Comfort Solid Electric Blanket Review : क्या यह सर्दियों के लिए सही है?",
       "Comfort Solid Single Electric Blanket Review in Hindi"
-    ]
+    ],
+    "checked_at": "2027-01-01T07:17:26.804315+00:00",
+    "views_after": 4
   },
   "9LrmZzeBKiQ": {
     "old_title": "🔥 Pigeon Healthifry Digital with 360 High Speed Air Review 2026 : खरीदने से पहले ये वीडियो ज़रूर देख",
@@ -406,18 +410,20 @@
   },
   "G-fxz1jbHaM": {
     "old_title": "🔥 ₹505 ka Wireless Mouse? Logitech B175 Review : Purana Wired Mouse Phenk Do! Don't Buy Before Watch",
-    "new_title": "Logitech B175 Wireless Mouse Review : क्या यह बजट में सबसे बेहतर है?",
+    "new_title": "Logitech B175 Wireless Mouse Review : क्या यह बजट के लिए सही है?",
     "views_before": 0,
     "status": "changed",
-    "changed_at": "2026-12-31T06:53:34.209421+00:00",
+    "changed_at": "2027-01-01T07:17:26.804315+00:00",
     "stages": [
       0,
-      1
+      1,
+      2
     ],
     "history": [
       "🔥 ₹505 ka Wireless Mouse? Logitech B175 Review : Purana Wired Mouse Phenk Do! Don't Buy Before Watch",
       "Logitech B175 Wireless Mouse Review in Hindi",
-      "Logitech B175 Wireless Mouse Review : क्या यह बजट में सबसे बेहतर है?"
+      "Logitech B175 Wireless Mouse Review : क्या यह बजट में सबसे बेहतर है?",
+      "Logitech B175 Wireless Mouse Review : क्या यह बजट के लिए सही है?"
     ]
   },
   "DPvs_Pdptx8": {
@@ -438,16 +444,18 @@
   },
   "2gY2Dvj75rM": {
     "old_title": "🔥 ASTRIDE Ergofit BIS Certified Ergonomic High Back Review : मत खरीदो जब तक ये सच ना जान लो! Don't B",
-    "new_title": "ASTRIDE Ergofit Ergonomic High Back Chair Review in Hindi",
+    "new_title": "ASTRIDE Ergofit Ergonomic High Back Chair Honest Review in Hindi",
     "views_before": 0,
     "status": "changed",
-    "changed_at": "2026-12-31T06:53:34.209421+00:00",
+    "changed_at": "2027-01-01T07:17:26.804315+00:00",
     "stages": [
-      0
+      0,
+      1
     ],
     "history": [
       "🔥 ASTRIDE Ergofit BIS Certified Ergonomic High Back Review : मत खरीदो जब तक ये सच ना जान लो! Don't B",
-      "ASTRIDE Ergofit Ergonomic High Back Chair Review in Hindi"
+      "ASTRIDE Ergofit Ergonomic High Back Chair Review in Hindi",
+      "ASTRIDE Ergofit Ergonomic High Back Chair Honest Review in Hindi"
     ]
   },
   "eH4D3vM2r2I": {
@@ -462,6 +470,20 @@
     "history": [
       "🔥 PHILIPS 2100 W Induction Cooktop Review : क्या ₹3,300 में ये सबसे बेस्ट है? सच उड़ जाएगा!",
       "PHILIPS 2100 W Induction Cooktop Review और Honest Verdict"
+    ]
+  },
+  "UJxxxotPQEY": {
+    "old_title": "🔥 Pigeon Special 2 L Review : सिर्फ 948 रुपये में सबसे खतरनाक कुकर? खरीदने से पहले सच जान लो!",
+    "new_title": "Pigeon Special 2 L Cooker Review in Hindi : स्पेक्स और फायदे-कमियाँ",
+    "views_before": 0,
+    "status": "changed",
+    "changed_at": "2027-01-01T07:17:26.804315+00:00",
+    "stages": [
+      0
+    ],
+    "history": [
+      "🔥 Pigeon Special 2 L Review : सिर्फ 948 रुपये में सबसे खतरनाक कुकर? खरीदने से पहले सच जान लो!",
+      "Pigeon Special 2 L Cooker Review in Hindi : स्पेक्स और फायदे-कमियाँ"
     ]
   }
 }
